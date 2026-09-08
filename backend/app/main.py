@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 
+from app.routes.weather import router as weather
+
 app = FastAPI()
 
-@app.get("/")
-def read_root():
-    return {"message": "FastAPI is running successfully!"}
+# weather router
+app.include_router(weather)
