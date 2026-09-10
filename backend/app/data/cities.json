@@ -6,5 +6,9 @@
  {"CityCode":"2147714","CityName":"Sydney","Temp":"27.3","Status":"Rain"},
  {"CityCode":"4930956","CityName":"Boston","Temp":"4.2","Status":"Mist"},
  {"CityCode":"1796236","CityName":"Shanghai","Temp":"10.1","Status":"Clouds"},
- {"CityCode":"3143244","CityName":"Oslo","Temp":"-3.9","Status":"Clear"}
+ {"CityCode":"3143244","CityName":"Oslo","Temp":"-3.9","Status":"Clear"},
+ {"CityCode":"1241964","CityName":"Kalutara","Temp":"27.83","Status":"Rain"},
+ {"CityCode":"1246294","CityName":"Galle","Temp":"31.57","Status":"Rain"},
+ {"CityCode":"2193733","CityName":"Auckland","Temp":"11.02","Status":"Rain"},
+ {"CityCode":"1241622","CityName":"Kandy","Temp":"26.68","Status":"Clouds"}
  ]}

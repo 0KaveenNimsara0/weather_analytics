@@ -1,0 +1,3 @@
+# weather API key
+OPENWEATHER_API_KEY= openwether_api_key
+OPENWEATHER_BASE_URL=https://api.openweathermap.org/data/2.5
