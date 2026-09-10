@@ -10,3 +10,4 @@ class weatherModel (BaseModel):
     windSpeed:float
     cloudiness:int
     visibility:int
+    comfortScore:float | None = None

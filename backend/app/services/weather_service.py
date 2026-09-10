@@ -6,6 +6,7 @@ import httpx
 
 from app.config import settings
 from app.models.weather_model import weatherModel
+from app.services.comfort_index_service import calculate_comfort_index
 
 #get cities json file path
 CITIES_FILE = Path(__file__).resolve().parent.parent / "data" / "cities.json"
@@ -36,6 +37,13 @@ async def get_city_weather(city):
 
     data = response.json()
 
+    weather_data = {
+        "temperature": data["main"]["temp"],
+        "humidity": data["main"]["humidity"],
+        "wind_speed": data["wind"]["speed"],
+        "visibility": data["visibility"]
+    }
+
     weather = weatherModel(
         cityCode = city["CityCode"],
         cityName = data["name"],
@@ -47,7 +55,17 @@ async def get_city_weather(city):
         cloudiness = data["clouds"]["all"],
         visibility = data["visibility"]
     )
+
+    #calculate the comfort index for the weather data
+    comfort_score = calculate_comfort_index(weather)
+
+    #set the comfort score to the weather model
+    weather.comfortScore = comfort_score
+
+
     return weather
+
+    
 
 # get the all  weather data for the all cities in the cities.json file
 async def get_all_weather():
@@ -58,5 +76,10 @@ async def get_all_weather():
     for city in cities:
         weather = await get_city_weather(city)
         weather_list.append(weather)
+
+
+    #sort the city list by comfort score in comfertable to uncomfortable order
+    weather_list.sort(key=lambda city: city.comfortScore, 
+                      reverse=True)
 
     return weather_list
