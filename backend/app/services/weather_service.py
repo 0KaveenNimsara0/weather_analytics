@@ -82,4 +82,10 @@ async def get_all_weather():
     weather_list.sort(key=lambda city: city.comfortScore, 
                       reverse=True)
 
+    #set the rank for each city based on the comfort score
+    rank = 1
+    for city in weather_list:
+        city.rank = rank
+        rank += 1
+
     return weather_list

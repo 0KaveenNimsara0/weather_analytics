@@ -11,3 +11,4 @@ class weatherModel (BaseModel):
     cloudiness:int
     visibility:int
     comfortScore:float | None = None
+    rank:int | None = None
