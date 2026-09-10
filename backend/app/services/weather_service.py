@@ -1,11 +1,11 @@
-import asyncio
 import json
 from pathlib import Path
 
-from fastapi import params
+
 import httpx
 
 from app.config import settings
+from app.models.weather_model import weatherModel
 
 #get cities json file path
 CITIES_FILE = Path(__file__).resolve().parent.parent / "data" / "cities.json"
@@ -26,7 +26,7 @@ async def get_city_weather(city):
     params = {
     "id": city["CityCode"],
     "appid":settings.OPENWEATHER_API_KEY,
-    "units": "metrics"
+    "units": "metric"
     }
 
     async with httpx.AsyncClient() as client:
@@ -36,17 +36,18 @@ async def get_city_weather(city):
 
     data = response.json()
 
-    return {
-            "cityCode": city["CityCode"],
-            "cityName": data["name"],
-            "description": data["weather"][0]["description"],
-            "temperature": data["main"]["temp"],
-            "humidity": data["main"]["humidity"],
-            "pressure": data["main"]["pressure"],
-            "windSpeed": data["wind"]["speed"],
-            "cloudiness": data["clouds"]["all"],
-            "visibility": data["visibility"]
-        }
+    weather = weatherModel(
+        cityCode = city["CityCode"],
+        cityName = data["name"],
+        description = data["weather"][0]["description"],
+        temperature = data["main"]["temp"],
+        humidity = data["main"]["humidity"],
+        pressure = data["main"]["pressure"],
+        windSpeed = data["wind"]["speed"],
+        cloudiness = data["clouds"]["all"],
+        visibility = data["visibility"]
+    )
+    return weather
 
 # get the all  weather data for the all cities in the cities.json file
 async def get_all_weather():
