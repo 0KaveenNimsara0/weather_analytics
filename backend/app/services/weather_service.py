@@ -7,6 +7,7 @@ import httpx
 from app.config import settings
 from app.models.weather_model import weatherModel
 from app.services.comfort_index_service import calculate_comfort_index
+from app.services.cache_service import get_cached_weather, save_weather_to_cache
 
 #get cities json file path
 CITIES_FILE = Path(__file__).resolve().parent.parent / "data" / "cities.json"
@@ -20,22 +21,24 @@ def load_cities():
 
 
 #get the weather data for a specific city use OpenWeatherMap API
-async def get_city_weather(city):
+async def get_city_weather(city, data=None):
 
-    url = f"{settings.OPENWEATHER_BASE_URL}/weather"
+    if data is None:
 
-    params = {
-    "id": city["CityCode"],
-    "appid":settings.OPENWEATHER_API_KEY,
-    "units": "metric"
-    }
+        url = f"{settings.OPENWEATHER_BASE_URL}/weather"
 
-    async with httpx.AsyncClient() as client:
-        response = await client.get(url, params=params)
+        params = {
+        "id": city["CityCode"],
+        "appid":settings.OPENWEATHER_API_KEY,
+        "units": "metric"
+        }
 
-    response.raise_for_status()
+        async with httpx.AsyncClient() as client:
+            response = await client.get(url, params=params)
 
-    data = response.json()
+        response.raise_for_status()
+
+        data = response.json()
 
     weather_data = {
         "temperature": data["main"]["temp"],
@@ -73,10 +76,42 @@ async def get_all_weather():
 
     weather_list = []
 
-    for city in cities:
-        weather = await get_city_weather(city)
-        weather_list.append(weather)
+    cached_weather = get_cached_weather()
 
+
+    if cached_weather is not None:
+
+        for city, data in zip(cities, cached_weather):
+            weather = await get_city_weather(city, data)
+            weather_list.append(weather)
+
+    else:
+
+        raw_weather_list = []
+
+        for city in cities:
+
+            url = f"{settings.OPENWEATHER_BASE_URL}/weather"
+
+            params = {
+            "id": city["CityCode"],
+            "appid":settings.OPENWEATHER_API_KEY,
+            "units": "metric"
+            }
+
+            async with httpx.AsyncClient() as client:
+                response = await client.get(url, params=params)
+
+            response.raise_for_status()
+
+            data = response.json()
+
+            raw_weather_list.append(data)
+
+            weather = await get_city_weather(city, data)
+            weather_list.append(weather)
+
+        save_weather_to_cache(raw_weather_list)
 
     #sort the city list by comfort score in comfertable to uncomfortable order
     weather_list.sort(key=lambda city: city.comfortScore, 
