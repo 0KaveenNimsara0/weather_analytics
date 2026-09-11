@@ -5,6 +5,7 @@ from app.services.comfort_index_service import (
     calculate_humidity_score,
     calculate_wind_speed_score,
     calculate_visibility_score,
+    calculate_cloudiness_score,
     calculate_comfort_index
 )
 
@@ -81,6 +82,22 @@ def test_visibility_medium():
     assert score == 50
 
 
+# test clear skies
+def test_cloudiness_clear():
+
+    score = calculate_cloudiness_score(0)
+
+    assert score == 100
+
+
+# test partially cloudy skies
+def test_cloudiness_partial():
+
+    score = calculate_cloudiness_score(18)
+
+    assert score == 82
+
+
 # test final comfort index
 def test_final_comfort_index():
 
@@ -88,7 +105,8 @@ def test_final_comfort_index():
         temperature=24,
         humidity=50,
         windSpeed=3,
-        visibility=10000
+        visibility=10000,
+        cloudiness=0
     )
 
     score = calculate_comfort_index(weather)

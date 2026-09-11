@@ -63,6 +63,16 @@ def calculate_visibility_score(visibility):
         visibility_score = ( visibility_km * 10)
     return max(0, visibility_score)
 
+#calculate the comfort index in cloudiness
+# set the cloudiness comfort range in 0% to 100%
+# set the penalty point number 1 (every 1% of cloudiness will reduce the score by 1 point)
+def calculate_cloudiness_score(cloudiness):
+
+    #100 -18 = 82
+    cloudiness_score = 100 - cloudiness
+
+    return cloudiness_score
+
 
 #calculate the overall comfort index use the temperature, humidity, wind speed, and visibility scores 
 # deviding by 4 to get the average score
@@ -72,9 +82,10 @@ def calculate_comfort_index(weather):
     humidity_score = calculate_humidity_score(weather.humidity)
     wind_speed_score = calculate_wind_speed_score(weather.windSpeed)
     visibility_score = calculate_visibility_score(weather.visibility)
+    cloudiness_score = calculate_cloudiness_score(weather.cloudiness)
 
     # Calculate the overall comfort index as the average of the individual scores
-    comfort_index = (temperature_score + humidity_score + wind_speed_score + visibility_score) / 4
+    comfort_index = (temperature_score + humidity_score + wind_speed_score + visibility_score + cloudiness_score) / 5
 
 
     #
