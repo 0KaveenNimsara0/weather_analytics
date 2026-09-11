@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import WeatherCard from "../components/weatherCard";
+import { useAuth0 } from "@auth0/auth0-react";
+
+
 
 
 interface Weather {
@@ -22,6 +25,7 @@ interface CacheStatus {
 }
 
 function Dashboard() {
+  const {getAccessTokenSilently} = useAuth0();
   const [weatherList, setWeatherList] = useState<Weather[]>([]);
   const [selectedCity, setSelectedCity] = useState<Weather | null>(null);
   const [search, setSearch] = useState("");
@@ -33,8 +37,15 @@ function Dashboard() {
 
   try {
 
+    const token = await getAccessTokenSilently();
+
     const response = await fetch(
-      "http://127.0.0.1:8000/api/cache/status"
+      "http://127.0.0.1:8000/api/cache/status",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
     );
 
     if (!response.ok) {
@@ -55,32 +66,59 @@ function Dashboard() {
 
   // load all weather data when dashboard starts
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/weather/all")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to load weather data");
-        }
 
-        return response.json();
-      })
-      .then((data) => {
-        setWeatherList(data.cities);
-        loadCacheStatus();
-        setLoading(false);
-      })
-      .catch((error) => {
+  const loadWeather = async () => {
+
+    try {
+
+      const token = await getAccessTokenSilently();
+
+      const response = await fetch(
+        "http://127.0.0.1:8000/api/weather/all",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to load weather data");
+      }
+
+      const data = await response.json();
+
+      setWeatherList(data.cities);
+      setLoading(false);
+
+      loadCacheStatus();
+
+    } catch (error) {
+
+      if (error instanceof Error) {
         setError(error.message);
-        setLoading(false);
-      });
-  }, []);
+      }
+      setLoading(false);
+    }
+  };
+
+  loadWeather();
+}, [getAccessTokenSilently]);
 
   // get selected city details
   const viewCityDetails = async (cityCode: string) => {
 
     try {
 
+      const token = await getAccessTokenSilently();
+
       const response = await fetch(
-        `http://127.0.0.1:8000/api/weather/${cityCode}`
+        `http://127.0.0.1:8000/api/weather/${cityCode}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
       );
 
 
