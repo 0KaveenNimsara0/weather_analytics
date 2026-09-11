@@ -1,6 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.services.weather_service import get_all_weather, get_city_weather, load_cities
+
+from app.auth import auth0
 
 # weather router
 router = APIRouter(
@@ -10,7 +12,7 @@ router = APIRouter(
 
 
 # get weather data for all cities in the cities.json file
-@router.get("/all")
+@router.get("/all", dependencies=[Depends(auth0.require_auth())])
 async def get_weather():
     try:
         weather_data = await get_all_weather()
@@ -27,7 +29,7 @@ async def get_weather():
         )
 
 # get weather data from use specific city code
-@router.get("/{city_code}")
+@router.get("/{city_code}", dependencies=[Depends(auth0.require_auth())])
 async def get_each_city_weather(city_code: str):
 
     cities = load_cities()
